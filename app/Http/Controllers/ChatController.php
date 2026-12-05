@@ -22,13 +22,13 @@ class ChatController extends Controller
     private function getAllowedChatRoles($user) {
         switch($user->role) {
             case 'cg':  return['cg', 'dcg', 'pso', 'nsa', 'hmi', 'comptroller', 'sa_cgis', 'foreign_attache'];
-            case 'pso': return['cg', 'dcg', 'pso', 'nsa', 'hmi', 'comptroller', 'sa_cgis', 'foreign_attache'];
-            case 'dcg': 
+            case 'pso': return['cg', 'dcg', 'pso', 'nsa', 'comptroller', 'sa_cgis', 'foreign_attache'];
+            case 'dcg':
                 return $this->isDcgVr($user) ? ['cg', 'pso', 'comptroller', 'foreign_attache'] :['cg', 'pso', 'comptroller'];
             case 'sa_cgis': return['cg', 'pso', 'foreign_attache'];
             case 'foreign_attache': return ['sa_cgis', 'dcg']; // Filtered further below
             case 'nsa': return ['cg', 'pso'];
-            case 'hmi': return ['cg', 'pso'];
+            case 'hmi': return ['cg'];
             case 'comptroller': return['cg', 'dcg', 'pso']; 
             default:    return[];
         }

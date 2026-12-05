@@ -22,42 +22,74 @@ class DocumentController extends Controller
         return $user && $user->role === 'dcg' && (stripos($user->name, 'V&R') !== false || stripos($user->name, 'V & R') !== false);
     }
 
+    private function visibleDocumentsQuery($user) {
+        $query = Document::query();
+
+        if (in_array($user->role, ['admin', 'super_admin'])) {
+            return $query;
+        }
+
+        return $query->where(function($q) use ($user) {
+            $q->whereHas('groups', fn($subQ) => $subQ->where('groups.id', $user->group_id))
+              ->orWhereHas('users', fn($subQ) => $subQ->where('users.id', $user->id))
+              ->orWhere('uploaded_by', $user->id);
+        });
+    }
+
     public function index() {
+        $user = auth()->user();
+
+        $accessibleDocsCount = $this->visibleDocumentsQuery($user)->count();
+        $newThisWeekCount = $this->visibleDocumentsQuery($user)->where('created_at', '>=', now()->subDays(7))->count();
+        $unreadNotifications = $user->unreadNotifications->count();
+
+        $unreadMessages = 0;
+        $chatRoles = ['cg', 'dcg', 'pso', 'nsa', 'hmi', 'comptroller', 'sa_cgis', 'foreign_attache'];
+        if (in_array($user->role, $chatRoles)) {
+            $unreadMessages = SecureMessage::where('receiver_id', $user->id)->whereNull('read_at')->count();
+        }
+
+        $canDispatch = in_array($user->role, ['admin', 'super_admin', 'cg', 'dcg', 'pso', 'nsa', 'hmi', 'sa_cgis', 'foreign_attache']);
+
+        return view('dashboard', compact('accessibleDocsCount', 'newThisWeekCount', 'unreadNotifications', 'unreadMessages', 'canDispatch'));
+    }
+
+    public function dispatch() {
         $user = auth()->user();
         $userRole = $user->role;
         $groups = collect();
-        
+
         // 1. FILTER TARGET UNITS
-        if (in_array($userRole, ['admin', 'super_admin', 'cg', 'pso'])) { 
-            $groups = Group::all(); 
-        } elseif ($userRole === 'dcg') { 
+        if (in_array($userRole, ['admin', 'super_admin', 'cg', 'pso'])) {
+            $groups = Group::all();
+        } elseif ($userRole === 'dcg') {
             if ($this->isDcgVr($user)) {
-                $groups = Group::whereNotIn('name',['NSA', 'Ministry of Interior', 'DCG'])->get(); 
+                $groups = Group::whereNotIn('name',['NSA', 'Ministry of Interior', 'DCG'])->get();
             } else {
                 $groups = Group::whereNotIn('name', ['NSA', 'Ministry of Interior', 'DCG', 'Foreign Attache'])->get();
             }
-        } elseif (in_array($userRole, ['nsa', 'hmi'])) { 
-            $groups = Group::whereIn('name', ['CG', 'PSO'])->get(); 
+        } elseif (in_array($userRole, ['nsa', 'hmi'])) {
+            $groups = Group::whereIn('name', ['CG', 'PSO'])->get();
         } elseif ($userRole === 'sa_cgis') {
             $groups = Group::whereIn('name',['CG', 'PSO', 'Foreign Attache'])->get();
         } elseif ($userRole === 'foreign_attache') {
-            $groups = Group::whereIn('name', ['SA-CGIS'])->get(); 
+            $groups = Group::whereIn('name', ['SA-CGIS'])->get();
         }
-        
+
         // 2. FILTER DIRECT COMMAND PEERS
         $commandPeers = collect();
-        if ($userRole === 'cg') { 
-            $commandPeers = User::whereIn('role',['dcg', 'pso', 'nsa', 'hmi', 'comptroller', 'sa_cgis', 'foreign_attache'])->get(); 
-        } elseif ($userRole === 'dcg') { 
+        if ($userRole === 'cg') {
+            $commandPeers = User::whereIn('role',['dcg', 'pso', 'nsa', 'hmi', 'comptroller', 'sa_cgis', 'foreign_attache'])->get();
+        } elseif ($userRole === 'dcg') {
             if ($this->isDcgVr($user)) {
-                $commandPeers = User::whereIn('role',['cg', 'pso', 'comptroller', 'foreign_attache'])->where('id', '!=', $user->id)->orderBy('role', 'asc')->get(); 
+                $commandPeers = User::whereIn('role',['cg', 'pso', 'comptroller', 'foreign_attache'])->where('id', '!=', $user->id)->orderBy('role', 'asc')->get();
             } else {
-                $commandPeers = User::whereIn('role',['cg', 'pso', 'comptroller'])->where('id', '!=', $user->id)->orderBy('role', 'asc')->get(); 
+                $commandPeers = User::whereIn('role',['cg', 'pso', 'comptroller'])->where('id', '!=', $user->id)->orderBy('role', 'asc')->get();
             }
-        } elseif ($userRole === 'pso') { 
-            $commandPeers = User::whereIn('role',['cg', 'dcg', 'pso', 'nsa', 'hmi', 'comptroller', 'sa_cgis', 'foreign_attache'])->where('id', '!=', $user->id)->orderBy('role', 'asc')->get(); 
-        } elseif (in_array($userRole, ['nsa', 'hmi'])) { 
-            $commandPeers = User::whereIn('role', ['cg', 'pso'])->where('id', '!=', $user->id)->orderBy('role', 'asc')->get(); 
+        } elseif ($userRole === 'pso') {
+            $commandPeers = User::whereIn('role',['cg', 'dcg', 'pso', 'nsa', 'hmi', 'comptroller', 'sa_cgis', 'foreign_attache'])->where('id', '!=', $user->id)->orderBy('role', 'asc')->get();
+        } elseif (in_array($userRole, ['nsa', 'hmi'])) {
+            $commandPeers = User::whereIn('role', ['cg', 'pso'])->where('id', '!=', $user->id)->orderBy('role', 'asc')->get();
         } elseif ($userRole === 'sa_cgis') {
             $commandPeers = User::whereIn('role',['cg', 'pso', 'foreign_attache'])->where('id', '!=', $user->id)->orderBy('role', 'asc')->get();
         } elseif ($userRole === 'foreign_attache') {
@@ -65,7 +97,7 @@ class DocumentController extends Controller
                                 ->filter(fn($u) => $u->role !== 'dcg' || $this->isDcgVr($u))->sortBy('role');
         }
 
-        return view('dashboard', compact('groups', 'commandPeers'));
+        return view('dispatch', compact('groups', 'commandPeers'));
     }
 
     public function repository() {
@@ -124,22 +156,30 @@ class DocumentController extends Controller
         $rules =[
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'doc'   => 'required|file|mimes:pdf,jpg,jpeg,png|max:51200',
+            'doc'   => 'required|array|min:1',
+            'doc.*' => 'file|mimes:pdf,jpg,jpeg,png|max:51200',
         ];
         if (in_array($request->user()->role, ['admin', 'super_admin'])) { $rules['groups'] = 'required|array'; }
         $request->validate($rules);
 
         try {
-            $path = $request->file('doc')->store('docs', 'local');
-            $doc = Document::create([
-                'title' => $request->title,
-                'description' => $request->description,
-                'file_path' => $path,
-                'uploaded_by' => auth()->id(),
-                'is_printable' => $request->has('is_printable'),
-            ]);
+            $files = $request->file('doc');
+            $multiple = count($files) > 1;
+            $createdDocs = [];
 
-            $targetGroups =[]; $targetUsersArray =[]; 
+            foreach ($files as $file) {
+                $path = $file->store('docs', 'local');
+                $title = $multiple ? $request->title . ' — ' . pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME) : $request->title;
+                $createdDocs[] = Document::create([
+                    'title' => $title,
+                    'description' => $request->description,
+                    'file_path' => $path,
+                    'uploaded_by' => auth()->id(),
+                    'is_printable' => $request->has('is_printable'),
+                ]);
+            }
+
+            $targetGroups =[]; $targetUsersArray =[];
             
             if ($request->has('groups')) {
                 $reqGroups = collect($request->groups);
@@ -200,29 +240,36 @@ class DocumentController extends Controller
                 }
             }
 
-            $doc->groups()->sync(array_unique($targetGroups));
-            if (!empty($targetUsersArray)) $doc->users()->sync($targetUsersArray);
+            $allRecipients = collect();
+            if (!empty($targetGroups)) $allRecipients = $allRecipients->merge(User::whereIn('group_id', $targetGroups)->where('is_active', true)->get());
+            if (!empty($targetUsersArray)) $allRecipients = $allRecipients->merge(User::whereIn('id', $targetUsersArray)->where('is_active', true)->get());
 
-            $shareableLink = URL::temporarySignedRoute('share.page', now()->addHours(24), ['id' => $doc->id]);
+            $rolesToNotify =['admin', 'super_admin'];
+            if ($request->user()->role !== 'cg') $rolesToNotify[] = 'cg';
+            $allRecipients = $allRecipients->merge(User::whereIn('role', $rolesToNotify)->where('is_active', true)->get());
+            $allRecipients = $allRecipients->reject(fn($user) => $user->id === auth()->id())->unique('id');
 
-            try {
-                $allRecipients = collect();
-                if (!empty($targetGroups)) $allRecipients = $allRecipients->merge(User::whereIn('group_id', $targetGroups)->where('is_active', true)->get());
-                if (!empty($targetUsersArray)) $allRecipients = $allRecipients->merge(User::whereIn('id', $targetUsersArray)->where('is_active', true)->get());
-                
-                $rolesToNotify =['admin', 'super_admin'];
-                if ($request->user()->role !== 'cg') $rolesToNotify[] = 'cg';
-                $allRecipients = $allRecipients->merge(User::whereIn('role', $rolesToNotify)->where('is_active', true)->get());
-                $allRecipients = $allRecipients->reject(fn($user) => $user->id === auth()->id());
-                Notification::send($allRecipients->unique('id'), new NewInformationAlert($doc));
-            } catch (\Exception $e) { Log::error('Notification Failed: ' . $e->getMessage()); }
+            foreach ($createdDocs as $doc) {
+                $doc->groups()->sync(array_unique($targetGroups));
+                if (!empty($targetUsersArray)) $doc->users()->sync($targetUsersArray);
 
-            $request->session()->put('share_link', $shareableLink);
-            $request->session()->put('success', 'Document uploaded successfully.');
-            return redirect()->route('dashboard');
+                try {
+                    Notification::send($allRecipients, new NewInformationAlert($doc));
+                } catch (\Exception $e) { Log::error('Notification Failed: ' . $e->getMessage()); }
+            }
+
+            if (count($createdDocs) === 1) {
+                $shareableLink = URL::temporarySignedRoute('share.page', now()->addHours(24), ['id' => $createdDocs[0]->id]);
+                $request->session()->put('share_link', $shareableLink);
+                $request->session()->put('success', 'Document uploaded successfully.');
+            } else {
+                $request->session()->put('success', count($createdDocs) . ' documents uploaded successfully.');
+            }
+
+            return redirect()->route('command.dispatch');
 
         } catch (\Exception $e) {
-            return redirect()->route('dashboard')->withErrors(['msg' => 'Upload Error: ' . $e->getMessage()]);
+            return redirect()->route('command.dispatch')->withErrors(['msg' => 'Upload Error: ' . $e->getMessage()]);
         }
     }
 

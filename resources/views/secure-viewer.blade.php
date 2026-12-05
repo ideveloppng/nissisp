@@ -5,8 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NIS Secure Viewer - RESTRICTED</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/nis-logo.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { nis: { green: '#0A7A3D' } } } } }
+    </script>
     <style>
+        .font-oswald { font-family: 'Oswald', sans-serif; }
+        .font-mono { font-family: 'IBM Plex Mono', monospace; }
         html, body, iframe { -webkit-touch-callout: none; @if(!$document->is_printable) user-select: none; @endif }
         .watermark-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; overflow: hidden; opacity: 0.3; mix-blend-mode: multiply; }
         .watermark-text { transform: rotate(-45deg); color: rgba(100, 100, 100, 0.3); font-weight: 900; font-size: 1.2rem; text-transform: uppercase; margin: 50px; text-align: center; }
@@ -28,19 +37,22 @@
     </div>
 
     @if(!isset($isShared) || !$isShared)
-    <header class="bg-green-800 text-white px-6 py-2 z-50 flex justify-between items-center shrink-0 border-b border-green-900">
-        <div><h1 class="text-sm font-black uppercase tracking-widest text-white">NIS Cyber Command</h1></div>
+    <div class="bg-nis-green text-center py-1 shrink-0 z-50">
+        <span class="font-mono text-[9.5px] font-semibold tracking-[.28em] text-white uppercase">Restricted // NIS Internal</span>
+    </div>
+    <header class="bg-[#0E1512] text-white px-6 py-2.5 z-50 flex justify-between items-center shrink-0 border-b border-[#1E2A22]">
+        <div><h1 class="font-oswald text-sm font-semibold uppercase tracking-widest text-white">NIS Cyber Command</h1></div>
         <div class="flex gap-3">
-            @if($document->is_printable) <button onclick="window.print()" class="bg-white text-green-800 px-4 py-1.5 rounded text-xs font-bold uppercase">Print Document</button> @endif
-            @auth <a href="{{ route('dashboard') }}" class="bg-red-600 text-white px-4 py-1.5 rounded text-xs font-bold uppercase">Exit Secure Mode</a> @endauth
+            @if($document->is_printable) <button onclick="window.print()" class="bg-white text-[#0E1512] px-4 py-1.5 rounded-[2px] font-mono text-[10.5px] font-semibold uppercase tracking-wide">Print Document</button> @endif
+            @auth <a href="{{ route('dashboard') }}" class="bg-[#A4261E] text-white px-4 py-1.5 rounded-[2px] font-mono text-[10.5px] font-semibold uppercase tracking-wide">Exit Secure Mode</a> @endauth
         </div>
     </header>
     @endif
 
     <!-- NEW: Description Panel -->
     @if($document->description)
-    <div id="desc-panel" class="bg-slate-800 text-white p-4 shrink-0 z-40 border-b border-slate-700 shadow-md">
-        <h4 class="text-[10px] font-black text-green-400 uppercase tracking-widest mb-1 flex items-center gap-2">
+    <div id="desc-panel" class="bg-[#141D18] text-white p-4 shrink-0 z-40 border-b border-[#2A362E] shadow-md">
+        <h4 class="font-mono text-[10px] font-semibold text-[#0FA352] uppercase tracking-widest mb-1 flex items-center gap-2">
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             Operational Message
         </h4>
