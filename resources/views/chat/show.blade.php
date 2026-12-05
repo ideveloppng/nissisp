@@ -7,42 +7,46 @@
         .bg-grid-pattern { background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
     </style>
 
-    <div class="h-[calc(100vh-80px)] bg-white border-t border-slate-200 flex overflow-hidden">
-        
+    <div class="h-[calc(100vh-80px-64px)] lg:h-[calc(100vh-80px)] bg-white border-t border-slate-200 flex flex-col overflow-hidden">
+        <div class="h-[26px] bg-nis-green flex items-center justify-center px-4 shrink-0">
+            <span class="font-mono text-[9.5px] font-semibold tracking-[.28em] text-white">RESTRICTED // NIS INTERNAL</span>
+        </div>
+        <div class="flex-1 flex overflow-hidden">
+
         <!-- LEFT SIDEBAR -->
         <div class="hidden md:flex w-80 lg:w-96 border-r-2 border-slate-100 bg-slate-50 flex-col shrink-0">
             <div class="p-6 border-b-2 border-slate-100 bg-white flex justify-between items-center">
-                <h3 class="text-sm font-black text-slate-800 uppercase tracking-widest">Command Staff</h3>
+                <h3 class="font-mono text-[10.5px] font-semibold text-[#5F6B62] uppercase tracking-[.16em]">Command Staff</h3>
                 <span class="bg-slate-200 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full">{{ $users->count() }}</span>
             </div>
 
             <div class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-2">
-                <a href="{{ route('chat.group') }}" class="flex items-center gap-4 p-4 rounded-2xl border-2 border-transparent hover:bg-white hover:border-slate-200 hover:shadow-sm transition-all group mb-4 bg-slate-100">
-                    <div class="w-12 h-12 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-lg shadow-sm">HQ</div>
+                <a href="{{ route('chat.group') }}" class="flex items-center gap-4 p-4 rounded-[3px] border-2 border-transparent hover:bg-white hover:border-slate-200 hover:shadow-sm transition-all group mb-4 bg-slate-100">
+                    <div class="w-12 h-12 rounded-full bg-[#0E1512] flex items-center justify-center text-white font-semibold text-lg shadow-sm">HQ</div>
                     <div class="flex-1 min-w-0">
-                        <h4 class="text-base font-black text-slate-900 truncate">Command Group Chat</h4>
-                        <span class="text-[9px] bg-black text-white px-2 py-0.5 rounded shadow-sm font-black tracking-wider mt-1 inline-block">ALL PEERS</span>
+                        <h4 class="text-base font-semibold text-slate-900 truncate">Command Group Chat</h4>
+                        <span class="text-[9px] bg-black text-white px-2 py-0.5 rounded shadow-sm font-semibold tracking-wider mt-1 inline-block">ALL PEERS</span>
                     </div>
                 </a>
 
                 @foreach($users as $user)
-                <a href="{{ route('chat.show', $user->id) }}" class="flex items-center gap-4 p-4 rounded-2xl border-2 transition-all group {{ isset($receiver) && $user->id === $receiver->id ? 'bg-white border-slate-300 shadow-md' : 'border-transparent hover:bg-white hover:border-slate-200 hover:shadow-sm' }}">
-                    <div class="w-12 h-12 rounded-full flex items-center justify-center font-black text-lg transition-colors {{ isset($receiver) && $user->id === $receiver->id ? 'bg-slate-900 text-white shadow-lg' : 'bg-white border-2 border-slate-200 text-slate-600 group-hover:border-nis-green group-hover:text-nis-green group-hover:bg-green-50' }}">
+                <a href="{{ route('chat.show', $user->id) }}" class="flex items-center gap-4 p-4 rounded-[3px] border-2 transition-all group {{ isset($receiver) && $user->id === $receiver->id ? 'bg-white border-slate-300 shadow-md' : 'border-transparent hover:bg-white hover:border-slate-200 hover:shadow-sm' }}">
+                    <div class="w-12 h-12 rounded-full flex items-center justify-center font-semibold text-lg transition-colors {{ isset($receiver) && $user->id === $receiver->id ? 'bg-[#0E1512] text-white shadow-lg' : 'bg-white border-2 border-slate-200 text-slate-600 group-hover:border-nis-green group-hover:text-nis-green group-hover:bg-green-50' }}">
                         {{ substr($user->name, 0, 1) }}
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between items-baseline mb-1">
-                            <h4 class="text-base font-black truncate {{ isset($receiver) && $user->id === $receiver->id ? 'text-slate-900' : 'text-slate-700' }}">{{ $user->name }}</h4>
+                            <h4 class="text-base font-semibold truncate {{ isset($receiver) && $user->id === $receiver->id ? 'text-slate-900' : 'text-slate-700' }}">{{ $user->name }}</h4>
                         </div>
                         <div class="flex items-center gap-2">
-                            @if($user->role === 'cg') <span class="text-[9px] bg-red-100 text-red-700 px-2 py-0.5 rounded shadow-sm font-black border border-red-200 tracking-wider">CG</span> @endif
-                            @if($user->role === 'dcg') <span class="text-[9px] bg-green-100 text-green-800 px-2 py-0.5 rounded shadow-sm font-black border border-green-200 tracking-wider">DCG</span> @endif
-                            @if($user->role === 'pso') <span class="text-[9px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded shadow-sm font-black border border-blue-200 tracking-wider">PSO</span> @endif
-                            @if($user->role === 'nsa') <span class="text-[9px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded shadow-sm font-black border border-purple-200 tracking-wider">NSA</span> @endif
-                            @if($user->role === 'hmi') <span class="text-[9px] bg-orange-100 text-orange-800 px-2 py-0.5 rounded shadow-sm font-black border border-orange-200 tracking-wider">HMI</span> @endif
-                            @if($user->role === 'sa_cgis') <span class="text-[9px] bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded shadow-sm font-black border border-cyan-200 tracking-wider">SA-CGIS</span> @endif
-                            @if($user->role === 'foreign_attache') <span class="text-[9px] bg-pink-100 text-pink-800 px-2 py-0.5 rounded shadow-sm font-black border border-pink-200 tracking-wider">FA</span> @endif
-                            @if($user->role === 'comptroller') <span class="text-[9px] bg-slate-200 text-slate-800 px-2 py-0.5 rounded shadow-sm font-black border border-slate-300 tracking-wider">CTRL</span> @endif
+                            @if($user->role === 'cg') <span class="text-[9px] bg-red-100 text-red-700 px-2 py-0.5 rounded shadow-sm font-semibold border border-red-200 tracking-wider">CG</span> @endif
+                            @if($user->role === 'dcg') <span class="text-[9px] bg-green-100 text-green-800 px-2 py-0.5 rounded shadow-sm font-semibold border border-green-200 tracking-wider">DCG</span> @endif
+                            @if($user->role === 'pso') <span class="text-[9px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded shadow-sm font-semibold border border-blue-200 tracking-wider">PSO</span> @endif
+                            @if($user->role === 'nsa') <span class="text-[9px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded shadow-sm font-semibold border border-purple-200 tracking-wider">NSA</span> @endif
+                            @if($user->role === 'hmi') <span class="text-[9px] bg-orange-100 text-orange-800 px-2 py-0.5 rounded shadow-sm font-semibold border border-orange-200 tracking-wider">HMI</span> @endif
+                            @if($user->role === 'sa_cgis') <span class="text-[9px] bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded shadow-sm font-semibold border border-cyan-200 tracking-wider">SA-CGIS</span> @endif
+                            @if($user->role === 'foreign_attache') <span class="text-[9px] bg-pink-100 text-pink-800 px-2 py-0.5 rounded shadow-sm font-semibold border border-pink-200 tracking-wider">FA</span> @endif
+                            @if($user->role === 'comptroller') <span class="text-[9px] bg-slate-200 text-slate-800 px-2 py-0.5 rounded shadow-sm font-semibold border border-slate-300 tracking-wider">CTRL</span> @endif
                             <span class="text-[10px] text-slate-400 truncate font-mono">{{ $user->service_number }}</span>
                         </div>
                     </div>
@@ -58,9 +62,9 @@
                 <div class="bg-gradient-to-r from-slate-900 to-slate-800 p-3 shrink-0 z-20 shadow-md">
                     <form action="{{ route('chat.broadcast') }}" method="POST" class="flex gap-0 max-w-5xl mx-auto shadow-inner rounded-xl overflow-hidden border border-slate-700">
                         @csrf
-                        <div class="flex items-center bg-slate-900 px-4 text-white text-[10px] font-black uppercase tracking-widest border-r border-slate-700">Broadcast</div>
+                        <div class="flex items-center bg-[#0E1512] px-4 text-white text-[10px] font-semibold uppercase tracking-widest border-r border-slate-700">Broadcast</div>
                         <input type="text" name="message" placeholder="Send directive to ALL..." class="w-full text-sm font-medium border-0 bg-slate-800 text-white placeholder-slate-400 h-10 px-4 focus:ring-0" required autocomplete="off">
-                        <button type="submit" class="bg-red-600 text-white px-6 text-xs font-black uppercase hover:bg-red-700 h-10 transition tracking-widest">Send</button>
+                        <button type="submit" class="bg-red-600 text-white px-6 text-xs font-semibold uppercase hover:bg-red-700 h-10 transition tracking-widest">Send</button>
                     </form>
                     @if(session('success')) <div class="text-[10px] text-green-400 text-center mt-1.5 font-mono font-bold">{{ session('success') }}</div> @endif
                 </div>
@@ -70,16 +74,16 @@
                 <div class="flex items-center gap-4">
                     <a href="{{ route('chat.index') }}" class="md:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></a>
                     <div>
-                        <h2 class="font-black text-slate-900 text-xl tracking-tight leading-none mb-1.5">{{ $receiver->name }}</h2>
+                        <h2 class="font-oswald font-semibold text-slate-900 text-xl uppercase tracking-wide leading-none mb-1.5">{{ $receiver->name }}</h2>
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-nis-green animate-pulse"></span>
-                            <span class="text-[10px] uppercase font-black text-slate-400 tracking-widest">Encrypted Direct Connection</span>
+                            <span class="text-[10px] uppercase font-semibold text-slate-400 tracking-widest">Encrypted Direct Connection</span>
                         </div>
                     </div>
                 </div>
                 <div class="text-right hidden sm:block bg-red-50 border border-red-100 px-4 py-2 rounded-xl">
                     <p class="text-[9px] font-bold uppercase tracking-widest text-slate-500 mb-0.5">Security Protocol</p>
-                    <p class="font-black text-red-600 font-mono text-xs tracking-wider flex items-center gap-2"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> 10 MIN AUTO-WIPE</p>
+                    <p class="font-semibold text-red-600 font-mono text-xs tracking-wider flex items-center gap-2"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> 10 MIN AUTO-WIPE</p>
                 </div>
             </div>
 
@@ -92,13 +96,14 @@
                 <form id="chatForm" class="flex gap-3 max-w-5xl mx-auto">
                     @csrf
                     <input type="hidden" name="receiver_id" value="{{ $receiver->id }}">
-                    <input type="text" id="msgInput" name="message" placeholder="Type classified message here..." class="flex-grow bg-slate-50 border-2 border-slate-200 rounded-2xl text-base font-medium focus:bg-white focus:ring-4 focus:ring-slate-900/10 focus:border-slate-900 px-6 py-4 transition-all shadow-inner" autocomplete="off" autofocus>
-                    <button type="submit" class="bg-slate-900 text-white px-10 rounded-2xl font-black text-sm uppercase hover:bg-black hover:shadow-xl hover:-translate-y-0.5 transition-all tracking-widest flex items-center gap-2">
+                    <input type="text" id="msgInput" name="message" placeholder="Type classified message here..." class="flex-grow bg-slate-50 border-2 border-slate-200 rounded-[3px] text-base font-medium focus:bg-white focus:ring-4 focus:ring-slate-900/10 focus:border-slate-900 px-6 py-4 transition-all shadow-inner" autocomplete="off" autofocus>
+                    <button type="submit" class="bg-[#0E1512] text-white px-10 rounded-[3px] font-semibold text-sm uppercase hover:bg-black hover:shadow-xl hover:-translate-y-0.5 transition-all tracking-widest flex items-center gap-2">
                         Send <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                     </button>
                 </form>
             </div>
 
+        </div>
         </div>
     </div>
 
@@ -141,7 +146,7 @@
         function appendMessage(msg, optimistic = false) {
             const isMe = msg.is_me;
             const align = isMe ? 'items-end' : 'items-start';
-            const bubble = isMe ? 'bg-slate-900 text-white rounded-[1.5rem] rounded-br-sm shadow-[0_8px_20px_rgba(15,23,42,0.15)]' : 'bg-white border border-slate-200 text-slate-800 rounded-[1.5rem] rounded-bl-sm shadow-md';
+            const bubble = isMe ? 'bg-[#0E1512] text-white rounded-[3px] shadow-[0_8px_20px_rgba(15,23,42,0.15)]' : 'bg-white border border-slate-200 text-slate-800 rounded-[3px] shadow-md';
             
             let timerHtml = '';
             if (msg.is_expiring) {

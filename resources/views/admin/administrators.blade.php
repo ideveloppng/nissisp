@@ -1,63 +1,67 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex justify-between items-center py-2">
-            <h2 class="font-bold text-xl text-gray-800 uppercase tracking-tight">Manage Administrators</h2>
+            <h2 class="font-oswald font-semibold text-xl text-[#0E1512] uppercase tracking-wide">Manage Administrators</h2>
             <a href="{{ route('dashboard') }}"
-                class="bg-gray-800 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase hover:bg-black transition">Dashboard</a>
+                class="bg-[#0E1512] text-white px-4 py-2 rounded-[3px] font-mono text-[10.5px] font-semibold uppercase tracking-wide hover:bg-black transition">Dashboard</a>
         </div>
     </x-slot>
 
-    <div class="py-10 bg-gray-50 min-h-screen relative">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
+    <div class="min-h-screen bg-[#F3F4F1] relative flex flex-col">
+        <div class="h-[26px] bg-nis-green flex items-center justify-center px-4 sm:px-6 lg:px-8 shrink-0">
+            <span class="font-mono text-[9.5px] font-semibold tracking-[.28em] text-white">RESTRICTED // ADMINISTRATOR REGISTRY</span>
+        </div>
+        <div class="py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
             <!-- MESSAGES -->
             @if (session('admin_created'))
-                <div class="bg-blue-100 border-l-4 border-blue-600 p-4 rounded-r-lg shadow-sm">
-                    <h3 class="font-bold text-blue-900">Admin Created! Passcode:</h3>
-                    <div class="font-mono text-lg bg-white inline-block px-3 py-1 rounded mt-2 select-all">
+                <div class="bg-green-50 border-l-4 border-nis-green p-4 rounded-[3px] shadow-sm">
+                    <h3 class="font-semibold text-green-900">Admin Created! Passcode:</h3>
+                    <div class="font-mono text-lg bg-white inline-block px-3 py-1 rounded-[3px] mt-2 select-all">
                         {{ session('admin_created')['passcode'] }}</div>
                 </div>
             @endif
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <!-- CREATE ADMIN -->
-                <div class="lg:col-span-1 bg-white rounded-xl shadow-sm border border-gray-200 p-6 sticky top-6 h-fit">
-                    <h3 class="font-bold text-gray-900 border-b pb-4 mb-4">Add New Admin</h3>
-                    <p class="text-xs text-gray-500 mb-4">Admins can Upload and View files, but cannot manage users.</p>
+                <div class="lg:col-span-1 bg-white rounded-[3px] shadow-sm border border-[#D8DCD4] p-6 sticky top-6 h-fit">
+                    <h3 class="font-oswald font-semibold text-[#0E1512] uppercase tracking-wide border-b border-slate-100 pb-4 mb-4">Add New Admin</h3>
+                    <p class="text-xs text-slate-500 mb-4">Admins can Upload and View files, but cannot manage users.</p>
                     <form action="{{ route('super.create_admin') }}" method="POST" class="space-y-4">
                         @csrf
-                        <div><label class="text-xs font-bold text-gray-400 uppercase">Name</label><input type="text"
-                                name="name" class="w-full rounded-lg border-gray-300 text-sm" required></div>
-                        <div><label class="text-xs font-bold text-gray-400 uppercase">Staff ID</label><input
-                                type="text" name="service_number" class="w-full rounded-lg border-gray-300 text-sm"
+                        <div><label class="font-mono text-[10px] font-semibold text-[#5F6B62] uppercase tracking-[.16em]">Name</label><input type="text"
+                                name="name" class="w-full rounded-[3px] border-slate-200 text-sm" required></div>
+                        <div><label class="font-mono text-[10px] font-semibold text-[#5F6B62] uppercase tracking-[.16em]">Staff ID</label><input
+                                type="text" name="service_number" class="w-full rounded-[3px] border-slate-200 text-sm"
                                 required></div>
-                        <div><label class="text-xs font-bold text-gray-400 uppercase">Phone</label><input type="text"
-                                name="phone" class="w-full rounded-lg border-gray-300 text-sm" required></div>
-                        <div><label class="text-xs font-bold text-gray-400 uppercase">Email</label><input type="email"
-                                name="email" class="w-full rounded-lg border-gray-300 text-sm" required></div>
+                        <div><label class="font-mono text-[10px] font-semibold text-[#5F6B62] uppercase tracking-[.16em]">Phone</label><input type="text"
+                                name="phone" class="w-full rounded-[3px] border-slate-200 text-sm" required></div>
+                        <div><label class="font-mono text-[10px] font-semibold text-[#5F6B62] uppercase tracking-[.16em]">Email</label><input type="email"
+                                name="email" class="w-full rounded-[3px] border-slate-200 text-sm" required></div>
                         <button
-                            class="w-full bg-blue-900 text-white font-bold py-2 rounded-lg text-xs uppercase hover:bg-blue-800 transition">Create
+                            class="w-full bg-[#0E1512] text-white font-semibold py-3 rounded-[3px] font-mono text-[10.5px] uppercase tracking-wide hover:bg-black transition">Create
                             Admin</button>
                     </form>
                 </div>
 
                 <!-- LIST ADMINS -->
                 <div class="lg:col-span-2">
-                    <h3 class="font-bold text-gray-900 mb-4 text-lg">Active Administrators</h3>
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <h3 class="font-oswald font-semibold text-[#0E1512] uppercase tracking-wide mb-4 text-lg">Active Administrators</h3>
+                    <div class="bg-white rounded-[3px] shadow-sm border border-[#D8DCD4] overflow-hidden">
                         <table class="w-full text-sm text-left">
-                            <thead class="bg-gray-50 text-xs text-gray-500 uppercase border-b">
+                            <thead class="bg-[#0E1512]">
                                 <tr>
-                                    <th class="px-6 py-3">Staff ID</th>
-                                    <th class="px-6 py-3">Name</th>
-                                    <th class="px-6 py-3 text-right">Action</th>
+                                    <th class="px-6 py-3 font-mono text-[9.5px] font-semibold text-[#9EAEA3] uppercase tracking-[.16em]">Staff ID</th>
+                                    <th class="px-6 py-3 font-mono text-[9.5px] font-semibold text-[#9EAEA3] uppercase tracking-[.16em]">Name</th>
+                                    <th class="px-6 py-3 text-right font-mono text-[9.5px] font-semibold text-[#9EAEA3] uppercase tracking-[.16em]">Action</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-slate-100">
                                 @foreach ($admins as $admin)
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="px-6 py-4 font-mono font-bold">{{ $admin->service_number }}</td>
-                                        <td class="px-6 py-4">{{ $admin->name }}</td>
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-6 py-4 font-mono font-semibold text-slate-700">{{ $admin->service_number }}</td>
+                                        <td class="px-6 py-4 font-semibold text-slate-800">{{ $admin->name }}</td>
                                         <td class="px-6 py-4 text-right">
                                             <form id="delete-form-{{ $admin->id }}"
                                                 action="{{ route('super.delete_user', $admin->id) }}" method="POST">
@@ -65,7 +69,7 @@
                                                 @method('DELETE')
                                                 <button type="button"
                                                     onclick="openDeleteModal('delete-form-{{ $admin->id }}')"
-                                                    class="text-red-500 hover:text-red-700 font-bold text-xs border border-red-200 bg-red-50 hover:bg-red-100 px-3 py-1 rounded transition">
+                                                    class="text-red-600 hover:text-white font-mono text-[10px] border border-red-200 bg-white hover:bg-red-600 px-3 py-1.5 rounded-[3px] uppercase tracking-wide transition-all">
                                                     Remove
                                                 </button>
                                             </form>
@@ -74,7 +78,7 @@
                                 @endforeach
                                 @if ($admins->isEmpty())
                                     <tr>
-                                        <td colspan="3" class="px-6 py-8 text-center text-gray-400 text-xs">No active
+                                        <td colspan="3" class="px-6 py-8 text-center text-slate-400 text-xs">No active
                                             administrators found.</td>
                                     </tr>
                                 @endif
@@ -83,6 +87,7 @@
                     </div>
                 </div>
             </div>
+        </div>
         </div>
 
         <!-- CUSTOM DELETE MODAL -->

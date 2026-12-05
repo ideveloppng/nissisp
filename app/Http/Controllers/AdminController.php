@@ -37,16 +37,30 @@ class AdminController extends Controller
         if (auth()->user()->role !== 'super_admin') abort(403);
 
         $request->validate([
-            'name' => 'required', 
-            'service_number' => 'required|unique:users',
-            'email' => 'required|email|unique:users',
             'group_id' => 'required|exists:groups,id',
         ]);
 
         $group = Group::findOrFail($request->group_id);
-        $role = 'member'; 
-
         $groupName = strtoupper($group->name);
+        $isCgOrDcg = in_array($groupName, ['CG', 'DCG']);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\'-]+$/u'],
+            'service_number' => array_values(array_filter([
+                'required',
+                'string',
+                'max:50',
+                'unique:users',
+                $isCgOrDcg ? null : 'regex:/^NIS\/\d{5}$/',
+            ])),
+            'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:users'],
+        ], [
+            'name.regex' => 'Name may only contain letters, spaces, hyphens, and apostrophes.',
+            'service_number.regex' => 'Service ID must be in the format NIS/XXXXX (5 digits), e.g. NIS/12345.',
+            'email.email' => 'Please enter a valid email address.',
+        ]);
+
+        $role = 'member';
         if ($groupName === 'CG') {
             $role = 'cg';
         } elseif ($groupName === 'DCG') {
